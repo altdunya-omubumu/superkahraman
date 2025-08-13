@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>O mu Bu mu? - O mu Bu mu? - En İyi Süper Kahraman (ÇR only)</title>
+  <style>
+    body {
+      margin: 0;
+      background: url('images/background.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    .header img {
+      width: 120px;
+      position: absolute;
+      top: 20px;
+      left: 20px;
+    }
+    h1 {
+      margin-top: 40px;
+      font-size: 36px;
+    }
+    .round-title {
+      font-size: 22px;
+      margin-top: 10px;
+      color: #ff0;
+    }
+    .matchup {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 60px;
+      gap: 60px;
+    }
+    .option {
+      width: 40%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option img {
+      width: 240px;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border: 4px solid white;
+      border-radius: 16px;
+    }
+    .label {
+      margin-top: 10px;
+      font-size: 20px;
+    }
+    #nextBtn {
+      margin-top: 30px;
+      padding: 10px 20px;
+      font-size: 18px;
+      display: none;
+    }
+    #intro {
+      margin-top: 80px;
+    }
+    #intro img {
+      width: 400px;
+      border-radius: 20px;
+      border: 4px solid white;
+      box-shadow: 0 0 20px black;
+    }
+    #startBtn {
+      margin-top: 30px;
+      padding: 12px 28px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    @keyframes glow {
+      0% { box-shadow: 0 0 10px gold; }
+      50% { box-shadow: 0 0 20px gold; }
+      100% { box-shadow: 0 0 10px gold; }
+    }
+    .glow {
+      animation: glow 2s infinite;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="images/logo.png" alt="AltDünya Logo" />
+    <h1>O mu Bu mu? - En İyi Süper Kahraman (ÇR only)</h1>
+    <div class="round-title" id="roundInfo" style="display: none;">Round 1 - Fight 1</div>
+  </div>
+
+  <div id="intro">
+    <img src="images/resim_0.jpg" alt="Giriş Görseli" />
+    <br />
+    <button id="startBtn" onclick="startTournament()">Turnuvaya Başla</button>
+  </div>
+
+  <div id="matchup" class="matchup" style="display: none;"></div>
+  <button id="nextBtn" onclick="nextMatch()">Sonraki Eşleşme</button>
+
+  <script>
+    const options = [
+  { name: "Spider-Man", img: "images/resim_1.jpg" },
+  { name: "Iron Man", img: "images/resim_2.jpg" },
+  { name: "Captain America", img: "images/resim_3.jpg" },
+  { name: "Wolverine", img: "images/resim_4.jpg" },
+  { name: "Deadpool", img: "images/resim_5.jpg" },
+  { name: "Hulk", img: "images/resim_6.jpg" },
+  { name: "Thor", img: "images/resim_7.jpg" },
+  { name: "Daredevil", img: "images/resim_8.jpg" },
+  { name: "Batman", img: "images/resim_9.jpg" },
+  { name: "Superman", img: "images/resim_10.jpg" },
+  { name: "Wonder Woman", img: "images/resim_11.jpg" },
+  { name: "The Flash", img: "images/resim_12.jpg" },
+  { name: "Green Lantern", img: "images/resim_13.jpg" },
+  { name: "Aquaman", img: "images/resim_14.jpg" },
+  { name: "Supergirl", img: "images/resim_15.jpg" },
+  { name: "Catwoman", img: "images/resim_16.jpg" },
+  { name: "Harley Quinn", img: "images/resim_17.jpg" },
+  { name: "V (V for Vendetta)", img: "images/resim_18.jpg" },
+  { name: "Constantine", img: "images/resim_19.jpg" },
+  { name: "Rorschach", img: "images/resim_20.jpg" },
+  { name: "Doctor Manhattan", img: "images/resim_21.jpg" },
+  { name: "Spawn", img: "images/resim_22.jpg" },
+  { name: "Hellboy", img: "images/resim_23.jpg" },
+  { name: "The Crow", img: "images/resim_24.jpg" },
+  { name: "Judge Dredd", img: "images/resim_25.jpg" },
+  { name: "Vampirella", img: "images/resim_26.jpg" },
+  { name: "Witchblade", img: "images/resim_27.jpg" },
+  { name: "Teenage Mutant Ninja Turtles", img: "images/resim_28.jpg" },
+  { name: "Invincible", img: "images/resim_29.jpg" },
+  { name: "Phoenix (Jean Grey)", img: "images/resim_30.jpg" },
+  { name: "Phantom", img: "images/resim_31.jpg" },
+  { name: "Lady Death", img: "images/resim_32.jpg" }
+];
+
+    let currentRound = [...options];
+    let nextRound = [];
+    let matchIndex = 0;
+    let roundNumber = 1;
+    let fightCounter = 1;
+    let selectedChoice = null;
+
+    // Shuffle helper
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    shuffle(currentRound);
+
+    function renderMatch() {
+      const matchup = document.getElementById("matchup");
+      const nextBtn = document.getElementById("nextBtn");
+      const roundInfo = document.getElementById("roundInfo");
+
+      // New round handling
+      if (matchIndex >= currentRound.length) {
+        if (currentRound.length === 1) {
+          // Tournament winner
+          matchup.innerHTML = `
+            <h2>Şampiyon: ${currentRound[0].name}</h2>
+            <img src="${currentRound[0].img}" class="glow" style="width:240px; aspect-ratio: 4/5; object-fit: cover; border:6px solid gold; border-radius:20px;" />
+          `;
+          roundInfo.innerText = "Final";
+          nextBtn.style.display = "none";
+          return;
+        }
+        // Move to next round
+        currentRound = [...nextRound];
+        shuffle(currentRound);
+        nextRound = [];
+        matchIndex = 0;
+        roundNumber++;
+        fightCounter = 1;
+      }
+
+      // Display round & fight info
+      roundInfo.innerText = `Round ${roundNumber} - Fight ${fightCounter}`;
+
+      // Show current fight
+      const a = currentRound[matchIndex];
+      const b = currentRound[matchIndex + 1];
+
+      matchup.innerHTML = `
+        <div class="option" onclick="choose(0)">
+          <img src="${a.img}" alt="${a.name}" />
+          <div class="label">${a.name}</div>
+        </div>
+        <div class="option" onclick="choose(1)">
+          <img src="${b.img}" alt="${b.name}" />
+          <div class="label">${b.name}</div>
+        </div>
+      `;
+      // Hide next button until a choice is made
+      nextBtn.style.display = "none";
+      selectedChoice = null; // reset selection state
+    }
+
+    function choose(selected) {
+      const optionElements = document.querySelectorAll(".option");
+
+      // Reset previous highlights
+      optionElements.forEach(opt => {
+        opt.style.border = "4px solid white";
+        opt.style.opacity = "1";
+      });
+
+      // Highlight current selection
+      optionElements[selected].style.border = "6px solid lime";
+      optionElements[1 - selected].style.opacity = "0.3";
+
+      selectedChoice = selected;
+      document.getElementById("nextBtn").style.display = "inline-block";
+    }
+
+    function nextMatch() {
+      if (selectedChoice === null) return; // No selection made
+
+      // Determine winner based on selectedChoice
+      const winner = currentRound[matchIndex + selectedChoice];
+      nextRound.push(winner);
+
+      // Advance indices and counters
+      matchIndex += 2;
+      fightCounter++;
+
+      // Render next fight or round
+      renderMatch();
+    }
+
+    // Start tournament (from intro)
+    function startTournament() {
+      document.getElementById("intro").style.display = "none";
+      document.getElementById("matchup").style.display = "flex";
+      document.getElementById("roundInfo").style.display = "block";
+      renderMatch();
+    }
+  </script>
+</body>
+</html>
